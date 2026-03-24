@@ -1,65 +1,70 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React from 'react';
+import { DashboardLayout } from '../components/templates/DashboardLayout';
+import { useDashboardStore } from '../store/useDashboardStore';
+import { MetricCard } from '../components/molecules/MetricCard';
+import { RevenueChart } from '../components/organisms/RevenueChart';
+import { CategoryChart } from '../components/organisms/CategoryChart';
+import { DistributionChart } from '../components/organisms/DistributionChart';
+import { Typography } from '../components/atoms/Typography';
+import { motion } from 'framer-motion';
+
+export default function DashboardPage() {
+  const { metrics } = useDashboardStore();
+
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <DashboardLayout>
+      <div className="mb-2">
+        <Typography variant="h2">Resumen General</Typography>
+        <Typography variant="p">Bienvenido de vuelta, aquí está el rendimiento del negocio.</Typography>
+      </div>
+      
+      {/* Panel de Métricas (Framer Motion Staggering) */}
+      <motion.div 
+        variants={container}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6"
+      >
+        <MetricCard {...metrics.revenue} />
+        <MetricCard {...metrics.users} />
+        <MetricCard {...metrics.conversion} />
+        <MetricCard {...metrics.retention} />
+      </motion.div>
+
+      {/* Grid de Gráficos de Datos */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 mt-6">
+        {/* Gráfico principal de Ingresos (Ocupa 2 columnas en lg) */}
+        <RevenueChart />
+        {/* Gráfico de Categoría (Ocupa 1 columna en lg) */}
+        <CategoryChart />
+        
+        {/* Fila Inferior con Gráfico de Anillo y Módulos de demostración */}
+        <div className="col-span-1 lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          <div className="col-span-1 border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl flex items-center justify-center p-6 h-64 md:h-80 opacity-60">
+             <Typography variant="span" className="text-center">Espacio reservado (Organism)</Typography>
+          </div>
+          
+          <div className="col-span-1">
+            <DistributionChart />
+          </div>
+          
+          <div className="col-span-1 border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl flex items-center justify-center p-6 h-64 md:h-80 opacity-60">
+             <Typography variant="span" className="text-center">Integración de Datos Futuros</Typography>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }
